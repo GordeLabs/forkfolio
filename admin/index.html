@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Forkfolio dashboard</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%237c5cff'/%3E%3Cpath d='M10 9h12v3h-8v3h7v3h-7v5h-4z' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <!-- Connect screen -->
+  <div id="connect" class="screen" hidden>
+    <div class="connect-card">
+      <div class="logo"><span class="logo-mark">F</span> Forkfolio</div>
+      <h1>Edit your portfolio</h1>
+      <p class="muted">Changes are saved straight to your GitHub repo, and GitHub Pages puts them live. Nothing goes through any other server.</p>
+
+      <label class="field">Your repo
+        <input id="c-repo" placeholder="your-username/your-username.github.io" autocomplete="off" spellcheck="false">
+      </label>
+
+      <div class="step">
+        <div class="step-n">1</div>
+        <div>
+          <b>Create a key for this repo</b>
+          <p class="muted small">Opens GitHub with everything filled in. Pick <i>Only select repositories</i>, choose your portfolio repo, then press <i>Generate token</i>.</p>
+          <a id="c-token-link" class="btn btn-ghost" target="_blank" rel="noopener" href="#">Open GitHub ↗</a>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n">2</div>
+        <div style="flex:1">
+          <b>Paste it here</b>
+          <input id="c-token" type="password" placeholder="github_pat_…" autocomplete="off" spellcheck="false">
+          <label class="check"><input id="c-remember" type="checkbox" checked> Remember on this device</label>
+        </div>
+      </div>
+      <button id="c-go" class="btn btn-big">Connect</button>
+      <p id="c-err" class="err" role="alert"></p>
+      <button id="c-demo" class="link">Just look around first (nothing is saved)</button>
+      <details class="small muted why">
+        <summary>Why a key and not a "Sign in with GitHub" button?</summary>
+        A sign-in button needs a server to hold a secret, and Forkfolio has no server, which is why it's free forever.
+        The key only works on the one repo you pick, stays in this browser, and you can delete it on GitHub any time.
+      </details>
+    </div>
+  </div>
+
+  <!-- Editor -->
+  <div id="editor" class="screen" hidden>
+    <header class="topbar">
+      <div class="logo"><span class="logo-mark">F</span><span class="hide-sm">Forkfolio</span></div>
+      <div id="repo-pill" class="pill-repo" title="Connected repo"></div>
+      <div class="spacer"></div>
+      <span id="dirty" class="dirty" hidden>Unsaved changes</span>
+      <div class="seg hide-sm" role="group" aria-label="Preview size">
+        <button data-device="desktop" class="on" title="Desktop preview">Desktop</button>
+        <button data-device="phone" title="Phone preview">Phone</button>
+      </div>
+      <button id="btn-menu" class="btn btn-ghost" aria-haspopup="true">⋯</button>
+      <button id="btn-publish" class="btn">Publish</button>
+      <div id="menu" class="menu" hidden>
+        <button data-act="view">Open my site ↗</button>
+        <button data-act="download">Download portfolio.json</button>
+        <button data-act="discard">Discard unsaved changes</button>
+        <button data-act="logout">Disconnect</button>
+      </div>
+    </header>
+
+    <div class="mobile-switch">
+      <button data-pane="edit" class="on">Edit</button>
+      <button data-pane="preview">Preview</button>
+    </div>
+
+    <div class="main">
+      <aside class="side" id="pane-edit">
+        <nav class="tabs" role="tablist">
+          <button data-tab="profile" class="on">Profile</button>
+          <button data-tab="projects">Projects</button>
+          <button data-tab="experience">Experience</button>
+          <button data-tab="skills">Skills &amp; links</button>
+          <button data-tab="look">Look</button>
+          <button data-tab="import">Auto-fill</button>
+          <button data-tab="ai">AI help</button>
+          <button data-tab="extras">Extras</button>
+        </nav>
+        <div class="panels">
+
+          <section data-panel="profile" class="panel on">
+            <div class="photo-row">
+              <img id="avatar-prev" class="avatar-prev" alt="">
+              <div>
+                <label class="btn btn-ghost btn-sm">Upload photo<input id="avatar-file" type="file" accept="image/*" hidden></label>
+                <button class="link small" id="avatar-clear">Remove</button>
+                <p class="muted small">Square works best. It's resized for you.</p>
+              </div>
+            </div>
+            <label class="field">Name<input data-bind="profile.name"></label>
+            <label class="field">Headline<input data-bind="profile.title" placeholder="Full-stack developer"></label>
+            <label class="field">Location<input data-bind="profile.location" placeholder="City, Country"></label>
+            <label class="field">About you<textarea data-bind="profile.bio" rows="5"></textarea></label>
+            <label class="field">Email<input data-bind="profile.email" type="email"></label>
+            <label class="check"><input type="checkbox" data-bind="profile.available"> Show an "Open to work" badge</label>
+            <div class="field">Resume (PDF)
+              <div class="row">
+                <label class="btn btn-ghost btn-sm">Upload PDF<input id="resume-file" type="file" accept="application/pdf" hidden></label>
+                <input data-bind="profile.resume" placeholder="or paste a link">
+              </div>
+            </div>
+          </section>
+
+          <section data-panel="projects" class="panel">
+            <p class="muted small">Featured projects show bigger and first. Use Auto-fill to pull these from GitHub.</p>
+            <div id="projects-list" class="items"></div>
+            <button class="btn btn-ghost" data-add="projects">+ Add project</button>
+          </section>
+
+          <section data-panel="experience" class="panel">
+            <div id="experience-list" class="items"></div>
+            <button class="btn btn-ghost" data-add="experience">+ Add role</button>
+          </section>
+
+          <section data-panel="skills" class="panel">
+            <label class="field">Skills <span class="muted small">(comma separated)</span>
+              <textarea id="skills-input" rows="3"></textarea>
+            </label>
+            <h3>Links</h3>
+            <div id="links-list" class="items"></div>
+            <button class="btn btn-ghost" data-add="links">+ Add link</button>
+          </section>
+
+          <section data-panel="look" class="panel">
+            <h3>Theme</h3>
+            <div id="themes" class="themes"></div>
+            <h3>Accent colour</h3>
+            <div class="row">
+              <input id="accent" type="color">
+              <button class="link small" id="accent-reset">Use theme default</button>
+            </div>
+            <h3>Sections</h3>
+            <label class="check"><input type="checkbox" data-bind="sections.projects"> Projects</label>
+            <label class="check"><input type="checkbox" data-bind="sections.experience"> Experience</label>
+            <label class="check"><input type="checkbox" data-bind="sections.skills"> Skills</label>
+            <label class="check"><input type="checkbox" data-bind="sections.contact"> Contact</label>
+          </section>
+
+          <section data-panel="import" class="panel">
+            <h3>From GitHub</h3>
+            <p class="muted small">Pulls in your name, photo, bio and your best repos with their stars and languages.</p>
+            <div class="row">
+              <input id="gh-user" placeholder="GitHub username">
+              <button id="gh-fetch" class="btn btn-sm">Fetch</button>
+            </div>
+            <div id="gh-result"></div>
+            <h3>From a resume</h3>
+            <p class="muted small">Import a <a href="https://jsonresume.org" target="_blank" rel="noopener">JSON Resume</a> file. For LinkedIn, export your profile with a JSON Resume tool first. A PDF resume can be attached on the Profile tab, and AI help can read it.</p>
+            <label class="btn btn-ghost btn-sm">Choose resume.json<input id="jr-file" type="file" accept=".json,application/json" hidden></label>
+            <p id="jr-msg" class="small muted"></p>
+          </section>
+
+          <section data-panel="ai" class="panel">
+            <p class="muted small">Optional. Uses your own Anthropic API key, sent only from this browser to Anthropic. Get one at <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>.</p>
+            <label class="field">Anthropic API key<input id="ai-key" type="password" placeholder="sk-ant-…" autocomplete="off"></label>
+            <label class="field">Model
+              <select id="ai-model">
+                <option value="claude-opus-5-5">Claude Opus 5.5 (best writing)</option>
+                <option value="claude-sonnet-5-5">Claude Sonnet 5.5</option>
+                <option value="claude-haiku-5-5">Claude Haiku 5.5 (cheapest)</option>
+              </select>
+            </label>
+            <label class="field">Extra notes for the AI <span class="muted small">(optional)</span><textarea id="ai-notes" rows="3" placeholder="e.g. I'm looking for remote frontend roles. Keep it friendly, not salesy."></textarea></label>
+            <label class="field">Paste resume text <span class="muted small">(optional, helps the bio)</span><textarea id="ai-resume" rows="3"></textarea></label>
+            <div class="row wrap-row">
+              <button class="btn btn-sm" id="ai-bio">Write my bio</button>
+              <button class="btn btn-sm" id="ai-headline">Suggest a headline</button>
+              <button class="btn btn-sm" id="ai-blurbs">Write project blurbs</button>
+            </div>
+            <div id="ai-out"></div>
+          </section>
+
+          <section data-panel="extras" class="panel">
+            <h3>Contact form</h3>
+            <p class="muted small">Leave empty to show an email button. For a real form, make a free form at <a href="https://formspree.io" target="_blank" rel="noopener">Formspree</a> and paste its URL.</p>
+            <label class="field">Form URL<input data-bind="contact.formEndpoint" placeholder="https://formspree.io/f/xxxxxx"></label>
+            <h3>Visitor stats</h3>
+            <p class="muted small">Free, privacy-friendly stats with <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a>. Sign up, then paste your site code.</p>
+            <label class="field">GoatCounter code<input data-bind="analytics.goatcounter" placeholder="yourname"></label>
+            <h3>Live GitHub stars</h3>
+            <label class="field">GitHub username<input data-bind="github.username"></label>
+            <label class="check"><input type="checkbox" data-bind="github.liveStats"> Refresh star counts when someone visits</label>
+            <h3>Custom domain</h3>
+            <p class="muted small">Point your domain's DNS at GitHub Pages (<a href="https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site" target="_blank" rel="noopener">how</a>), then enter it here. It's saved as a CNAME file when you publish.</p>
+            <label class="field">Domain<input id="domain" placeholder="www.example.com"></label>
+            <h3>Search engines and sharing</h3>
+            <label class="field">Page title<input data-bind="seo.title" placeholder="Defaults to your name and headline"></label>
+            <label class="field">Description<textarea data-bind="seo.description" rows="2" placeholder="Defaults to your bio"></textarea></label>
+          </section>
+        </div>
+      </aside>
+
+      <section class="preview" id="pane-preview">
+        <div class="frame-wrap" id="frame-wrap">
+          <iframe id="frame" title="Live preview" src="../index.html?preview=1"></iframe>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+  <div id="modal" class="modal" hidden><div class="modal-card" id="modal-card"></div></div>
+
+  <script src="admin.js"></script>
+</body>
+</html>
