@@ -1,6 +1,12 @@
 {
-  "theme": "aurora",
-  "accent": "#7c5cff",
+  "theme": "glass",
+  "accent": "",
+  "motion": true,
+  "effects": {
+    "background": "none",
+    "font": "default",
+    "entrance": "rise"
+  },
   "profile": {
     "name": "Alex Rivera",
     "title": "Full-stack developer",
@@ -12,9 +18,18 @@
     "available": true
   },
   "links": [
-    { "label": "GitHub", "url": "https://github.com/octocat" },
-    { "label": "LinkedIn", "url": "https://www.linkedin.com/in/example" },
-    { "label": "Blog", "url": "https://example.com" }
+    {
+      "label": "GitHub",
+      "url": "https://github.com/octocat"
+    },
+    {
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/in/example"
+    },
+    {
+      "label": "Blog",
+      "url": "https://example.com"
+    }
   ],
   "projects": [
     {
@@ -23,7 +38,10 @@
       "url": "https://github.com/octocat/Hello-World",
       "demo": "",
       "image": "",
-      "tags": ["TypeScript", "PWA"],
+      "tags": [
+        "TypeScript",
+        "PWA"
+      ],
       "stars": 128,
       "language": "TypeScript",
       "featured": true
@@ -34,7 +52,10 @@
       "url": "https://github.com/octocat/Spoon-Knife",
       "demo": "",
       "image": "",
-      "tags": ["React Native", "Firebase"],
+      "tags": [
+        "React Native",
+        "Firebase"
+      ],
       "stars": 42,
       "language": "JavaScript",
       "featured": false
@@ -45,7 +66,10 @@
       "url": "https://github.com/octocat/linguist",
       "demo": "",
       "image": "",
-      "tags": ["C", "ESP32"],
+      "tags": [
+        "C",
+        "ESP32"
+      ],
       "stars": 17,
       "language": "C",
       "featured": false
@@ -67,10 +91,33 @@
       "summary": "Built internal tools in React and Go used by 400 people a day."
     }
   ],
-  "skills": ["TypeScript", "React", "Node.js", "Go", "PostgreSQL", "Docker", "Figma"],
-  "sections": { "projects": true, "experience": true, "skills": true, "contact": true },
-  "github": { "username": "", "liveStats": true },
-  "contact": { "formEndpoint": "" },
-  "analytics": { "goatcounter": "" },
-  "seo": { "title": "", "description": "" }
+  "skills": [
+    "TypeScript",
+    "React",
+    "Node.js",
+    "Go",
+    "PostgreSQL",
+    "Docker",
+    "Figma"
+  ],
+  "sections": {
+    "projects": true,
+    "experience": true,
+    "skills": true,
+    "contact": true
+  },
+  "github": {
+    "username": "",
+    "liveStats": true
+  },
+  "contact": {
+    "formEndpoint": ""
+  },
+  "analytics": {
+    "goatcounter": ""
+  },
+  "seo": {
+    "title": "",
+    "description": ""
+  }
 }

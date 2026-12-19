@@ -12,5 +12,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - run: npm install --no-save playwright@1 vanta@0.5.24 three@0.134.0 @tsparticles/slim@4.6.0 && npx playwright install --with-deps chromium
       - run: node tests/e2e.mjs

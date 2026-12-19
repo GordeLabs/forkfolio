@@ -95,7 +95,17 @@ async function anthropic(route) {
     body: JSON.stringify({ stop_reason: 'end_turn', content: [{ type: 'thinking', thinking: '' }, { type: 'text', text }] }) });
 }
 
-const browser = await chromium.launch();
+// Effect libraries are served from local node_modules instead of the CDN.
+const FX = [process.env.FX_LIBS, path.join(ROOT, 'node_modules')].filter(Boolean).find(d => fs.existsSync(path.join(d, 'vanta')));
+function cdn(route) {
+  const u = new URL(route.request().url()).pathname.slice('/npm/'.length);
+  const m = /^(@[^/]+\/[^@/]+|[^@/]+)@[^/]+\/(.*)$/.exec(u);
+  const f = m && FX && path.join(FX, m[1], m[2]);
+  if (!f || !fs.existsSync(f)) return route.fulfill({ status: 404, body: 'nf' });
+  return route.fulfill({ status: 200, contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: fs.readFileSync(f) });
+}
+
+const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 let failures = 0, passed = 0;
 async function test(name, fn) {
   try { await fn(); passed++; console.log('  ✓', name); }
@@ -107,6 +117,8 @@ async function newPage(opts = {}) {
   await ctx.route('https://api.anthropic.com/**', anthropic);
   await ctx.route('https://raw.githubusercontent.com/**', r => r.fulfill({ status: 200, contentType: 'image/png', body: PNG }));
   await ctx.route('https://avatars.example/**', r => r.fulfill({ status: 200, contentType: 'image/png', body: PNG }));
+  await ctx.route('https://cdn.jsdelivr.net/npm/**', cdn);
+  await ctx.route('https://fonts.googleapis.com/**', r => r.fulfill({ status: 200, contentType: 'text/css', body: '/* font */' }));
   await ctx.route('https://gc.zgo.at/**', r => r.fulfill({ status: 200, contentType: 'text/javascript', body: 'window.__gc=1' }));
   const page = await ctx.newPage();
   page.errors = [];
@@ -121,7 +133,7 @@ await test('renders every theme with no errors, desktop and phone', async () => 
   for (const vp of [{ width: 1280, height: 860 }, { width: 390, height: 844, isMobile: true, deviceScaleFactor: 2 }]) {
     const { ctx, page } = await newPage({ viewport: { width: vp.width, height: vp.height }, isMobile: vp.isMobile });
     let seed = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/portfolio.json'), 'utf8'));
-    for (const theme of ['minimal', 'midnight', 'aurora', 'paper', 'terminal']) {
+    for (const theme of ['minimal', 'midnight', 'aurora', 'glass', 'paper', 'terminal']) {
       await page.route('**/data/portfolio.json', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ...seed, theme, accent: '' }) }));
       await page.goto(BASE + '/');
       await page.waitForSelector('.hero h1');
@@ -129,12 +141,79 @@ await test('renders every theme with no errors, desktop and phone', async () => 
       assert.equal(await page.locator('.card').count(), 3);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       assert.ok(overflow <= 0, `${theme} @${vp.width}px overflows sideways by ${overflow}px`);
+      if (SHOTS) await page.waitForTimeout(900);
       if (SHOTS) await page.screenshot({ path: path.join(SHOT_DIR, `theme-${theme}${vp.width < 500 ? '-phone' : ''}.png`), fullPage: vp.width < 500 ? false : false });
       await page.unroute('**/data/portfolio.json');
     }
     assert.deepEqual(page.errors, []);
     await ctx.close();
   }
+});
+
+await test('animations: sections fade in on scroll, switch off cleanly', async () => {
+  const { ctx, page } = await newPage();
+  const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/portfolio.json'), 'utf8'));
+  await page.route('**/data/portfolio.json', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(d) }));
+  await page.goto(BASE + '/');
+  await page.waitForSelector('.hero h1');
+  assert.ok(await page.evaluate(() => document.documentElement.classList.contains('motion')));
+  assert.equal(await page.locator('.bg-blobs i').count(), 3, 'glass theme has moving blobs');
+  const before = await page.locator('#skills .chips.in').count();
+  await page.locator('#contact').scrollIntoViewIfNeeded();
+  await page.waitForSelector('#skills .chips.in');
+  assert.equal(before, 0, 'skills start hidden until scrolled to');
+  // after the fade, everything is fully visible
+  await page.waitForTimeout(900);
+  const op = await page.evaluate(() => getComputedStyle(document.querySelector('#contact .reveal')).opacity);
+  assert.equal(op, '1');
+  // card tilt follows the mouse
+  const card = page.locator('.card').first();
+  await card.scrollIntoViewIfNeeded();
+  const box = await card.boundingBox();
+  await page.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.2);
+  assert.match(await card.evaluate(e => e.style.transform), /rotateY/);
+  await page.unroute('**/data/portfolio.json');
+  // motion off: no motion class, content visible straight away
+  await page.route('**/data/portfolio.json', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ...d, motion: false }) }));
+  await page.goto(BASE + '/');
+  await page.waitForSelector('.hero h1');
+  assert.ok(!(await page.evaluate(() => document.documentElement.classList.contains('motion'))));
+  const op2 = await page.evaluate(() => getComputedStyle(document.querySelector('#skills .chips')).opacity);
+  assert.equal(op2, '1');
+  assert.deepEqual(page.errors, []);
+  await ctx.close();
+});
+
+await test('effects: every animated background starts with the real libraries, fonts and entrances apply', async () => {
+  assert.ok(FX, 'effect libraries not installed (npm install vanta@0.5.24 three@0.134.0 @tsparticles/slim@4.6.0)');
+  const { ctx, page } = await newPage();
+  const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/portfolio.json'), 'utf8'));
+  const kinds = ['waves', 'net', 'fog', 'birds', 'globe', 'halo', 'cells', 'particles', 'stars', 'snow', 'bubbles'];
+  for (const [i, bg] of kinds.entries()) {
+    const theme = ['glass', 'minimal', 'midnight', 'paper'][i % 4];
+    const font = ['inter', 'playfair', 'jetbrains', 'default'][i % 4];
+    const entrance = ['zoom', 'slide', 'flip', 'blur'][i % 4];
+    await page.route('**/data/portfolio.json', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ...d, theme, effects: { background: bg, font, entrance } }) }));
+    await page.goto(BASE + '/');
+    await page.waitForSelector('#ff-bg canvas', { timeout: 15000 });
+    assert.ok(await page.evaluate(() => document.documentElement.classList.contains('has-fx')));
+    assert.equal(await page.locator('.bg-blobs').count(), 0);
+    assert.equal(await page.getAttribute('html', 'data-entrance'), entrance);
+    const fontVar = await page.evaluate(() => document.documentElement.style.getPropertyValue('--head'));
+    if (font === 'default') assert.equal(fontVar, ''); else assert.ok(fontVar.length > 0, 'font applied');
+    const ow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    assert.ok(ow <= 0, bg + ' overflows by ' + ow);
+    if (SHOTS && ['net', 'stars', 'birds', 'waves'].includes(bg)) { await page.waitForTimeout(1500); await page.screenshot({ path: path.join(SHOT_DIR, `effect-${bg}.png`) }); }
+    await page.unroute('**/data/portfolio.json');
+  }
+  assert.deepEqual(page.errors, []);
+  // motion off: no animated background at all
+  await page.route('**/data/portfolio.json', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ...d, motion: false, effects: { background: 'net' } }) }));
+  await page.goto(BASE + '/');
+  await page.waitForSelector('.hero h1');
+  await page.waitForTimeout(500);
+  assert.equal(await page.locator('#ff-bg').count(), 0);
+  await ctx.close();
 });
 
 await test('escapes HTML and drops javascript: links', async () => {
@@ -223,10 +302,18 @@ await test('connect, edit with live preview, upload photo, publish one commit, t
   await page.click('.theme[data-theme="midnight"]');
   await frameOf(page).locator('html[data-theme="midnight"]').waitFor();
 
+  await page.selectOption('[data-bind="effects.background"]', 'particles');
+  await frameOf(page).locator('#ff-bg canvas').waitFor({ timeout: 15000 });
+  await page.selectOption('[data-bind="effects.background"]', 'none');
+  await frameOf(page).locator('html:not(.has-fx)').waitFor();
+  assert.equal(await frameOf(page).locator('#ff-bg').count(), 0, 'old background removed');
+  await page.selectOption('[data-bind="effects.font"]', 'space-grotesk');
+
   await page.click('[data-tab="projects"]');
   await page.click('[data-add="projects"]');
   await page.locator('#projects-list .item').last().locator('[data-k="name"]').fill('Brand new thing');
   await frameOf(page).locator('.card h3:has-text("Brand new thing")').waitFor();
+  assert.ok(await frameOf(page).locator('html.settled').count() === 1, 'preview re-renders skip entrance animations');
   // move it to the top
   for (let i = 0; i < 3; i++) await page.locator('#projects-list .item:has(.t:text-is("Brand new thing")) [data-mv="-1"]').click();
   assert.equal(await page.locator('#projects-list .item .t').first().textContent(), 'Brand new thing');
@@ -244,6 +331,7 @@ await test('connect, edit with live preview, upload photo, publish one commit, t
   const saved = JSON.parse(G.files['data/portfolio.json']);
   assert.equal(saved.profile.name, 'Jane Q. Public');
   assert.equal(saved.theme, 'midnight');
+  assert.deepEqual(saved.effects, { background: 'none', font: 'space-grotesk', entrance: 'rise' });
   assert.equal(saved.projects[0].name, 'Brand new thing');
   assert.match(saved.profile.avatar, /^assets\/uploads\/avatar-.*\.jpg$/);
   assert.ok(G.files[saved.profile.avatar], 'avatar file committed');
