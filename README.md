@@ -32,6 +32,7 @@ Want to look around first? Open the dashboard and pick *Just look around first*.
 - **Projects**: add, reorder, feature, tag, add a screenshot and a live link.
 - **Experience** and **Skills & links**.
 - **Look**: Minimal, Midnight, Aurora, Glass, Paper and Terminal themes, accent colour, an animations switch, and which sections show.
+- **Effects**: animated backgrounds (3D waves, network, fog, birds, globe, halo and cells from [Vanta.js](https://www.vantajs.com), plus particles, twinkling stars, snow and bubbles from [tsParticles](https://particles.js.org)), 8 [Google Fonts](https://fonts.google.com) pairings, and 6 ways for sections to appear (rise, fade, zoom, slide, flip, blur). Each library loads only when you pick it, from pinned versions on jsDelivr, so a plain site stays tiny.
 - **Motion**: the page fades in as you scroll, project cards tilt and glow under the mouse, buttons shine, and the Glass and Aurora themes float over slowly moving colour. Visitors who ask their device to reduce motion get a calm version automatically.
 - **Auto-fill**: your GitHub profile and repos with stars, languages and topics (pinned repos first), or a [JSON Resume](https://jsonresume.org) file.
 - **AI help (optional)**: writes your bio, suggests headlines and writes one-line project blurbs from each repo's README. It can also read your resume PDF. It uses your own Anthropic API key, sent straight from your browser to Anthropic.
@@ -44,6 +45,10 @@ Want to look around first? Open the dashboard and pick *Just look around first*.
 | ![Glass](docs/theme-glass.png) | ![Minimal](docs/theme-minimal.png) | ![Midnight](docs/theme-midnight.png) |
 | **Aurora** | **Paper** | **Terminal** |
 | ![Aurora](docs/theme-aurora.png) | ![Paper](docs/theme-paper.png) | ![Terminal](docs/theme-terminal.png) |
+
+| Network on Minimal | Waves on Glass | Stars on Midnight | Birds on Paper |
+|---|---|---|---|
+| ![Network](docs/effect-net.png) | ![Waves](docs/effect-waves.png) | ![Stars](docs/effect-stars.png) | ![Birds](docs/effect-birds.png) |
 
 ## How it works
 
@@ -62,10 +67,11 @@ Want to look around first? Open the dashboard and pick *Just look around first*.
 
 ```bash
 npx serve .            # or any static server, then open /admin/?demo=1
-node tests/e2e.mjs     # end-to-end tests in Chromium (needs Playwright)
+npm install --no-save playwright@1 vanta@0.5.24 three@0.134.0 @tsparticles/slim@4.6.0
+node tests/e2e.mjs     # end-to-end tests in Chromium
 ```
 
-The tests run the real site and dashboard against a fake GitHub API: connecting, editing with live preview, photo upload, a one-commit publish, turning on Pages, conflict warnings, drafts, GitHub and resume import, AI help, every theme on desktop and phone, scroll animations and the motion switch, and HTML-injection checks.
+The tests run the real site and dashboard against a fake GitHub API: connecting, editing with live preview, photo upload, a one-commit publish, turning on Pages, conflict warnings, drafts, GitHub and resume import, AI help, every theme on desktop and phone, scroll animations and the motion switch, every animated background with the real libraries, and HTML-injection checks.
 
 ## License
 

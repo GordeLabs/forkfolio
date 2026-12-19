@@ -138,6 +138,51 @@
               <input id="accent" type="color">
               <button class="link small" id="accent-reset">Use theme default</button>
             </div>
+            <h3>Effects</h3>
+            <label class="field">Animated background
+              <select data-bind="effects.background">
+                <option value="none">None (theme default)</option>
+                <optgroup label="3D (Vanta.js)">
+                  <option value="waves">Waves</option>
+                  <option value="net">Network</option>
+                  <option value="fog">Fog</option>
+                  <option value="birds">Birds</option>
+                  <option value="globe">Globe</option>
+                  <option value="halo">Halo</option>
+                  <option value="cells">Cells</option>
+                </optgroup>
+                <optgroup label="Particles (tsParticles)">
+                  <option value="particles">Connected particles</option>
+                  <option value="stars">Twinkling stars</option>
+                  <option value="snow">Snow</option>
+                  <option value="bubbles">Bubbles</option>
+                </optgroup>
+              </select>
+            </label>
+            <label class="field">Font
+              <select data-bind="effects.font">
+                <option value="default">Theme default</option>
+                <option value="inter">Inter (clean)</option>
+                <option value="poppins">Poppins (friendly)</option>
+                <option value="space-grotesk">Space Grotesk (techy)</option>
+                <option value="sora">Sora (modern)</option>
+                <option value="outfit">Outfit (rounded)</option>
+                <option value="playfair">Playfair Display (elegant)</option>
+                <option value="dm-serif">DM Serif Display (editorial)</option>
+                <option value="jetbrains">JetBrains Mono (code)</option>
+              </select>
+            </label>
+            <label class="field">How sections appear
+              <select data-bind="effects.entrance">
+                <option value="rise">Rise up</option>
+                <option value="fade">Fade</option>
+                <option value="zoom">Zoom</option>
+                <option value="slide">Slide in</option>
+                <option value="flip">Flip</option>
+                <option value="blur">Blur in</option>
+              </select>
+            </label>
+            <p class="muted small">Backgrounds and fonts load from free open-source libraries only when you pick one, so your site stays fast. Move your mouse over the preview: most backgrounds react to it.</p>
             <h3>Motion</h3>
             <label class="check"><input type="checkbox" data-bind="motion"> Animations (fade-ins, card tilt, moving background)</label>
             <p class="muted small">Visitors who turn on "reduce motion" on their device always get a calm version.</p>

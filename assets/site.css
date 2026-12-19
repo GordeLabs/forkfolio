@@ -199,3 +199,30 @@ html.motion .chips li:hover { transform: translateY(-2px); border-color: var(--a
   html.motion .reveal { opacity: 1; transform: none; }
 }
 [data-theme="glass"] .nav, [data-theme="aurora"] .nav { border-width: 0 0 1px; }
+
+/* ---------- Effects ---------- */
+.fx-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+.fx-bg canvas { display: block; }
+html.has-fx section, html.has-fx section:nth-of-type(even) { background: transparent; }
+html.has-fx .bg-blobs { display: none; }
+html.has-fx .card, html.has-fx .chips li, html.has-fx .btn-ghost {
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+html.has-fx:not([data-theme="glass"]):not([data-theme="aurora"]) .card { background: color-mix(in srgb, var(--card) 82%, transparent); }
+
+/* Entrance styles (how sections appear as you scroll) */
+html.motion[data-entrance="fade"] .reveal { transform: none; }
+html.motion[data-entrance="zoom"] .reveal { transform: scale(.92); }
+html.motion[data-entrance="slide"] .reveal { transform: translateX(-40px); }
+html.motion[data-entrance="flip"] .reveal { transform: perspective(900px) rotateX(18deg) translateY(20px); transform-origin: 50% 0; }
+html.motion[data-entrance="blur"] .reveal { transform: none; filter: blur(12px); transition-property: opacity, filter, transform; }
+html.motion .reveal.in { opacity: 1; transform: none; filter: none; }
+html.motion[data-entrance="zoom"] .hero-txt > *, html.motion[data-entrance="zoom"] .hero-in > * { animation-name: zoomIn; }
+html.motion[data-entrance="slide"] .hero-txt > *, html.motion[data-entrance="slide"] .hero-in > * { animation-name: slideIn; }
+html.motion[data-entrance="fade"] .hero-txt > *, html.motion[data-entrance="fade"] .hero-in > * { animation-name: fadeIn; }
+html.motion[data-entrance="flip"] .hero-txt > *, html.motion[data-entrance="flip"] .hero-in > * { animation-name: flipIn; }
+@keyframes zoomIn { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: none; } }
+@keyframes slideIn { from { opacity: 0; transform: translateX(-36px); } to { opacity: 1; transform: none; } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes flipIn { from { opacity: 0; transform: perspective(900px) rotateX(-30deg); } to { opacity: 1; transform: none; } }
+[data-theme="glass"] .card-links a, [data-theme="glass"] .pill, [data-theme="aurora"] .card-links a { color: color-mix(in srgb, var(--accent) 50%, #fff); }

@@ -17,7 +17,7 @@
     { id: 'terminal', name: 'Terminal', c: ['#0a0f0a', '#c8f7d4', '#39ff88', '#1f3324'] }
   ];
   var DEFAULTS = {
-    theme: 'minimal', accent: '', motion: true, profile: { name: '', title: '', location: '', bio: '', avatar: '', email: '', resume: '', available: false },
+    theme: 'minimal', accent: '', motion: true, effects: { background: 'none', font: 'default', entrance: 'rise' }, profile: { name: '', title: '', location: '', bio: '', avatar: '', email: '', resume: '', available: false },
     links: [], projects: [], experience: [], skills: [],
     sections: { projects: true, experience: true, skills: true, contact: true },
     github: { username: '', liveStats: true }, contact: { formEndpoint: '' }, analytics: { goatcounter: '' }, seo: { title: '', description: '' }
