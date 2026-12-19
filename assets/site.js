@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  var THEMES = ['minimal', 'midnight', 'aurora', 'paper', 'terminal'];
+  var THEMES = ['minimal', 'midnight', 'aurora', 'glass', 'paper', 'terminal'];
 
   function esc(s) {
     return String(s == null ? '' : s)
@@ -61,9 +61,9 @@
     var avatar = safeImg(p.avatar);
     var links = (d.links || []).filter(function (l) { return safeUrl(l.url); });
     var h = '<header class="hero" id="top"><div class="wrap hero-in">';
-    h += avatar
+    h += '<div class="avatar-ring">' + (avatar
       ? '<img class="avatar" src="' + esc(avatar) + '" alt="' + esc(p.name) + '">'
-      : '<div class="avatar avatar-txt" aria-hidden="true">' + esc(initials(p.name)) + '</div>';
+      : '<div class="avatar avatar-txt" aria-hidden="true">' + esc(initials(p.name)) + '</div>') + '</div>';
     h += '<div class="hero-txt">';
     if (p.available) h += '<span class="badge"><span class="dot"></span>Open to work</span>';
     h += '<h1>' + esc(p.name || 'Your name') + '</h1>';
@@ -86,10 +86,10 @@
     var list = (d.projects || []).slice();
     if (!list.length) return '';
     list.sort(function (a, b) { return (b.featured ? 1 : 0) - (a.featured ? 1 : 0); });
-    var h = '<section id="projects"><div class="wrap"><h2>Projects</h2><div class="grid">';
+    var h = '<section id="projects"><div class="wrap"><h2 class="reveal">Projects</h2><div class="grid">';
     list.forEach(function (pr, i) {
       var url = safeUrl(pr.url), demo = safeUrl(pr.demo), img = safeImg(pr.image);
-      h += '<article class="card' + (pr.featured ? ' featured' : '') + '" data-repo="' + esc(pr.url || '') + '">';
+      h += '<article class="card reveal' + (pr.featured ? ' featured' : '') + '" style="--d:' + (Math.min(i, 8) * 0.07).toFixed(2) + 's" data-repo="' + esc(pr.url || '') + '">';
       if (img) h += '<img class="card-img" src="' + esc(img) + '" alt="" loading="lazy">';
       h += '<div class="card-body"><div class="card-top"><h3>' + esc(pr.name) + '</h3>';
       if (pr.stars) h += '<span class="stars" title="GitHub stars">' + icon('star') + '<span class="star-n">' + esc(pr.stars) + '</span></span>';
@@ -109,9 +109,9 @@
   function renderExperience(d) {
     var list = d.experience || [];
     if (!list.length) return '';
-    var h = '<section id="experience"><div class="wrap"><h2>Experience</h2><ol class="timeline">';
-    list.forEach(function (e) {
-      h += '<li><div class="when">' + esc(e.start) + (e.end ? ' – ' + esc(e.end) : '') + '</div>' +
+    var h = '<section id="experience"><div class="wrap"><h2 class="reveal">Experience</h2><ol class="timeline">';
+    list.forEach(function (e, i) {
+      h += '<li class="reveal" style="--d:' + (Math.min(i, 6) * 0.08).toFixed(2) + 's"><div class="when">' + esc(e.start) + (e.end ? ' – ' + esc(e.end) : '') + '</div>' +
         '<div class="what"><h3>' + esc(e.role) + (e.company ? ' <span class="at">at ' + esc(e.company) + '</span>' : '') + '</h3>' +
         (e.summary ? '<p>' + esc(e.summary) + '</p>' : '') + '</div></li>';
     });
@@ -121,14 +121,14 @@
   function renderSkills(d) {
     var list = (d.skills || []).filter(Boolean);
     if (!list.length) return '';
-    return '<section id="skills"><div class="wrap"><h2>Skills</h2><ul class="chips">' +
+    return '<section id="skills"><div class="wrap"><h2 class="reveal">Skills</h2><ul class="chips reveal">' +
       list.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul></div></section>';
   }
 
   function renderContact(d) {
     var p = d.profile || {}, endpoint = safeUrl((d.contact || {}).formEndpoint);
     if (!endpoint && !p.email) return '';
-    var h = '<section id="contact"><div class="wrap narrow"><h2>Get in touch</h2>';
+    var h = '<section id="contact"><div class="wrap narrow reveal"><h2>Get in touch</h2>';
     if (endpoint && /^https:/i.test(endpoint)) {
       h += '<form class="contact" data-endpoint="' + esc(endpoint) + '">' +
         '<label>Name<input name="name" required autocomplete="name"></label>' +
@@ -165,7 +165,10 @@
     var md = document.querySelector('meta[name="description"]');
     if (md) md.setAttribute('content', seo.description || p.bio || '');
 
-    var html = renderNav(d) + renderHero(d) + '<main>';
+    var motion = d.motion !== false;
+    document.documentElement.classList.toggle('motion', motion);
+    var blobs = theme === 'glass' || theme === 'aurora' ? '<div class="bg-blobs" aria-hidden="true"><i></i><i></i><i></i></div>' : '';
+    var html = blobs + renderNav(d) + renderHero(d) + '<main>';
     if (s.projects !== false) html += renderProjects(d);
     if (s.experience !== false) html += renderExperience(d);
     if (s.skills !== false) html += renderSkills(d);
@@ -174,6 +177,45 @@
       ' · Built with <a href="https://github.com/GordeLabs/forkfolio" target="_blank" rel="noopener">Forkfolio</a></div></footer>';
     root.innerHTML = html;
     wireContact(root);
+    reveal(root);
+  }
+
+  // Fade sections in as they scroll into view. Once the page has "settled"
+  // (e.g. live preview re-renders while typing), show everything at once.
+  var io = null;
+  function reveal(root) {
+    var els = root.querySelectorAll('.reveal');
+    var settled = document.documentElement.classList.contains('settled');
+    if (io) io.disconnect();
+    if (settled || !('IntersectionObserver' in window)) {
+      els.forEach(function (el) { el.classList.add('in'); });
+      return;
+    }
+    io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    els.forEach(function (el) { io.observe(el); });
+  }
+
+  // Pointer glow and a gentle 3D tilt on project cards (mouse/trackpad only).
+  function wireTilt(root) {
+    if (!window.matchMedia || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    root.addEventListener('pointermove', function (ev) {
+      var card = ev.target.closest && ev.target.closest('.card');
+      if (!card) return;
+      var r = card.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height;
+      card.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
+      card.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+      if (document.documentElement.classList.contains('motion') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        card.style.transform = 'perspective(900px) rotateX(' + ((0.5 - y) * 6).toFixed(2) + 'deg) rotateY(' + ((x - 0.5) * 8).toFixed(2) + 'deg) translateY(-3px)';
+      }
+    });
+    root.addEventListener('pointerout', function (ev) {
+      var card = ev.target.closest && ev.target.closest('.card');
+      if (card && !card.contains(ev.relatedTarget)) card.style.transform = '';
+    });
   }
 
   function wireContact(root) {
@@ -239,6 +281,7 @@
   var root = document.getElementById('app');
   if (!root) return;
   var preview = /[?&]preview=1/.test(location.search);
+  wireTilt(root);
 
   if (preview) {
     // Live preview inside the dashboard: wait for draft data from the parent window.
@@ -247,7 +290,9 @@
       var m = ev.data || {};
       if (m.type === 'forkfolio:data') {
         var y = window.scrollY;
+        if (root.dataset.rendered) document.documentElement.classList.add('settled');
         render(m.data, root);
+        root.dataset.rendered = '1';
         window.scrollTo(0, y);
       }
     });

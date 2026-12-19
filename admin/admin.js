@@ -12,11 +12,12 @@
     { id: 'minimal', name: 'Minimal', c: ['#ffffff', '#111827', '#4f46e5', '#e5e7eb'] },
     { id: 'midnight', name: 'Midnight', c: ['#0b1020', '#e6eaf2', '#38bdf8', '#24304d'] },
     { id: 'aurora', name: 'Aurora', c: ['#1a1240', '#f2f0ff', '#7c5cff', '#ff50b4'] },
+    { id: 'glass', name: 'Glass', c: ['linear-gradient(135deg,#3b1d8f,#0e7490 55%,#9d174d)', '#ffffff', '#8b5cf6', 'rgba(255,255,255,.35)'] },
     { id: 'paper', name: 'Paper', c: ['#fbf8f2', '#2a2522', '#b4532a', '#e4dccd'] },
     { id: 'terminal', name: 'Terminal', c: ['#0a0f0a', '#c8f7d4', '#39ff88', '#1f3324'] }
   ];
   var DEFAULTS = {
-    theme: 'minimal', accent: '', profile: { name: '', title: '', location: '', bio: '', avatar: '', email: '', resume: '', available: false },
+    theme: 'minimal', accent: '', motion: true, profile: { name: '', title: '', location: '', bio: '', avatar: '', email: '', resume: '', available: false },
     links: [], projects: [], experience: [], skills: [],
     sections: { projects: true, experience: true, skills: true, contact: true },
     github: { username: '', liveStats: true }, contact: { formEndpoint: '' }, analytics: { goatcounter: '' }, seo: { title: '', description: '' }

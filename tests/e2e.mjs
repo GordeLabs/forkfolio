@@ -121,7 +121,7 @@ await test('renders every theme with no errors, desktop and phone', async () => 
   for (const vp of [{ width: 1280, height: 860 }, { width: 390, height: 844, isMobile: true, deviceScaleFactor: 2 }]) {
     const { ctx, page } = await newPage({ viewport: { width: vp.width, height: vp.height }, isMobile: vp.isMobile });
     let seed = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/portfolio.json'), 'utf8'));
-    for (const theme of ['minimal', 'midnight', 'aurora', 'paper', 'terminal']) {
+    for (const theme of ['minimal', 'midnight', 'aurora', 'glass', 'paper', 'terminal']) {
       await page.route('**/data/portfolio.json', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ...seed, theme, accent: '' }) }));
       await page.goto(BASE + '/');
       await page.waitForSelector('.hero h1');
@@ -129,12 +129,47 @@ await test('renders every theme with no errors, desktop and phone', async () => 
       assert.equal(await page.locator('.card').count(), 3);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       assert.ok(overflow <= 0, `${theme} @${vp.width}px overflows sideways by ${overflow}px`);
+      if (SHOTS) await page.waitForTimeout(900);
       if (SHOTS) await page.screenshot({ path: path.join(SHOT_DIR, `theme-${theme}${vp.width < 500 ? '-phone' : ''}.png`), fullPage: vp.width < 500 ? false : false });
       await page.unroute('**/data/portfolio.json');
     }
     assert.deepEqual(page.errors, []);
     await ctx.close();
   }
+});
+
+await test('animations: sections fade in on scroll, switch off cleanly', async () => {
+  const { ctx, page } = await newPage();
+  const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/portfolio.json'), 'utf8'));
+  await page.route('**/data/portfolio.json', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(d) }));
+  await page.goto(BASE + '/');
+  await page.waitForSelector('.hero h1');
+  assert.ok(await page.evaluate(() => document.documentElement.classList.contains('motion')));
+  assert.equal(await page.locator('.bg-blobs i').count(), 3, 'glass theme has moving blobs');
+  const before = await page.locator('#skills .chips.in').count();
+  await page.locator('#contact').scrollIntoViewIfNeeded();
+  await page.waitForSelector('#skills .chips.in');
+  assert.equal(before, 0, 'skills start hidden until scrolled to');
+  // after the fade, everything is fully visible
+  await page.waitForTimeout(900);
+  const op = await page.evaluate(() => getComputedStyle(document.querySelector('#contact .reveal')).opacity);
+  assert.equal(op, '1');
+  // card tilt follows the mouse
+  const card = page.locator('.card').first();
+  await card.scrollIntoViewIfNeeded();
+  const box = await card.boundingBox();
+  await page.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.2);
+  assert.match(await card.evaluate(e => e.style.transform), /rotateY/);
+  await page.unroute('**/data/portfolio.json');
+  // motion off: no motion class, content visible straight away
+  await page.route('**/data/portfolio.json', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ...d, motion: false }) }));
+  await page.goto(BASE + '/');
+  await page.waitForSelector('.hero h1');
+  assert.ok(!(await page.evaluate(() => document.documentElement.classList.contains('motion'))));
+  const op2 = await page.evaluate(() => getComputedStyle(document.querySelector('#skills .chips')).opacity);
+  assert.equal(op2, '1');
+  assert.deepEqual(page.errors, []);
+  await ctx.close();
 });
 
 await test('escapes HTML and drops javascript: links', async () => {
@@ -227,6 +262,7 @@ await test('connect, edit with live preview, upload photo, publish one commit, t
   await page.click('[data-add="projects"]');
   await page.locator('#projects-list .item').last().locator('[data-k="name"]').fill('Brand new thing');
   await frameOf(page).locator('.card h3:has-text("Brand new thing")').waitFor();
+  assert.ok(await frameOf(page).locator('html.settled').count() === 1, 'preview re-renders skip entrance animations');
   // move it to the top
   for (let i = 0; i < 3; i++) await page.locator('#projects-list .item:has(.t:text-is("Brand new thing")) [data-mv="-1"]').click();
   assert.equal(await page.locator('#projects-list .item .t').first().textContent(), 'Brand new thing');

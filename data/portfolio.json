@@ -1,6 +1,7 @@
 {
-  "theme": "aurora",
-  "accent": "#7c5cff",
+  "theme": "glass",
+  "accent": "",
+  "motion": true,
   "profile": {
     "name": "Alex Rivera",
     "title": "Full-stack developer",

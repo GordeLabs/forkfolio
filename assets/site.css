@@ -123,3 +123,79 @@ footer a { color: inherit; }
   .nav-links { gap: .9rem; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+
+/* ---------- Glass theme ---------- */
+[data-theme="glass"] {
+  --accent: #8b5cf6; --bg: #0a0918; --bg2: transparent; --card: rgb(255 255 255 / .07); --text: #f5f4ff; --muted: #c3bfe0;
+  --line: rgb(255 255 255 / .16); --radius: 22px; --on-accent: #fff;
+  --shadow: 0 8px 32px rgb(0 0 0 / .35), inset 0 1px 0 rgb(255 255 255 / .18);
+}
+[data-theme="glass"] body { background: var(--bg); }
+[data-theme="glass"] .card, [data-theme="glass"] .nav, [data-theme="glass"] .btn-ghost, [data-theme="glass"] .chips li,
+[data-theme="glass"] .badge, [data-theme="glass"] .contact input, [data-theme="glass"] .contact textarea, [data-theme="glass"] .timeline li .what,
+[data-theme="aurora"] .nav, [data-theme="aurora"] .btn-ghost, [data-theme="aurora"] .chips li {
+  background: rgb(255 255 255 / .07);
+  -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid var(--line);
+}
+[data-theme="glass"] .timeline li .what { padding: .9rem 1.1rem; border-radius: 16px; box-shadow: var(--shadow); }
+[data-theme="glass"] .timeline { border-left-color: rgb(255 255 255 / .2); }
+[data-theme="glass"] .btn:not(.btn-ghost) { background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #22d3ee)); box-shadow: 0 6px 24px color-mix(in srgb, var(--accent) 45%, transparent); }
+[data-theme="glass"] .hero h1 { background: linear-gradient(90deg, #fff 20%, color-mix(in srgb, var(--accent) 55%, #fff) 60%, #7dd3fc); -webkit-background-clip: text; background-clip: text; color: transparent; }
+[data-theme="glass"] .tags li { background: rgb(255 255 255 / .1); }
+[data-theme="glass"] footer { border-top-color: var(--line); }
+
+/* Moving colour blobs behind the glass */
+.bg-blobs { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.bg-blobs i { position: absolute; width: 46vmax; height: 46vmax; border-radius: 50%; filter: blur(70px); opacity: .55; animation: blob 26s ease-in-out infinite alternate; }
+.bg-blobs i:nth-child(1) { background: var(--accent); top: -14vmax; left: -10vmax; }
+.bg-blobs i:nth-child(2) { background: #22d3ee; top: 30%; right: -16vmax; animation-duration: 32s; animation-delay: -8s; opacity: .4; }
+.bg-blobs i:nth-child(3) { background: #f472b6; bottom: -18vmax; left: 25%; animation-duration: 38s; animation-delay: -16s; opacity: .35; }
+[data-theme="aurora"] .bg-blobs i { opacity: .28; }
+@keyframes blob {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(8vmax, 6vmax) scale(1.12); }
+  100% { transform: translate(-6vmax, 10vmax) scale(.92); }
+}
+
+/* Spinning gradient ring around the photo */
+[data-theme="glass"] .avatar, [data-theme="aurora"] .avatar { border: 0; outline: 0; }
+.avatar-ring { position: relative; flex: none; border-radius: 50%; padding: 4px; }
+[data-theme="glass"] .avatar-ring, [data-theme="aurora"] .avatar-ring { background: conic-gradient(from var(--ang, 0deg), var(--accent), #22d3ee, #f472b6, var(--accent)); animation: ring 6s linear infinite; }
+[data-theme="paper"] .avatar-ring, [data-theme="terminal"] .avatar-ring { border-radius: var(--radius); }
+@property --ang { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes ring { to { --ang: 360deg; } }
+
+/* ---------- Animations (all themes) ---------- */
+@keyframes rise { from { opacity: 0; transform: translateY(18px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+html.motion .hero-in > *, html.motion .hero-txt > * { animation: rise .8s cubic-bezier(.2, .7, .2, 1) both; }
+html.motion .hero-txt > *:nth-child(1) { animation-delay: .08s; }
+html.motion .hero-txt > *:nth-child(2) { animation-delay: .16s; }
+html.motion .hero-txt > *:nth-child(3) { animation-delay: .24s; }
+html.motion .hero-txt > *:nth-child(4) { animation-delay: .32s; }
+html.motion .hero-txt > *:nth-child(5) { animation-delay: .40s; }
+html.motion .reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s cubic-bezier(.2, .7, .2, 1); transition-delay: var(--d, 0s); }
+html.motion .reveal.in { opacity: 1; transform: none; }
+html.settled .hero-in > *, html.settled .hero-txt > * { animation: none !important; }
+
+/* Card glow that follows the pointer, plus a gentle 3D tilt (set by JS) */
+.card { position: relative; transform-style: preserve-3d; will-change: transform; }
+html.motion .card { transition: transform .25s ease, border-color .2s ease, opacity .7s ease; }
+.card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .25s ease;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--accent) 22%, transparent), transparent 45%); }
+.card:hover::after { opacity: 1; }
+
+/* Shine sweep on buttons */
+.btn { position: relative; overflow: hidden; }
+html.motion .btn::after { content: ""; position: absolute; top: 0; left: -60%; width: 40%; height: 100%; background: linear-gradient(100deg, transparent, rgb(255 255 255 / .35), transparent); transform: skewX(-20deg); transition: left .6s ease; }
+html.motion .btn:hover::after { left: 130%; }
+html.motion .dot { animation: pulse 2s ease-in-out infinite; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 7px rgb(34 197 94 / 0); } }
+html.motion .chips li { transition: transform .2s ease, border-color .2s ease; }
+html.motion .chips li:hover { transform: translateY(-2px); border-color: var(--accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-blobs i, .avatar-ring { animation: none !important; }
+  html.motion .reveal { opacity: 1; transform: none; }
+}
+[data-theme="glass"] .nav, [data-theme="aurora"] .nav { border-width: 0 0 1px; }

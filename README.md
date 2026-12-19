@@ -12,7 +12,7 @@ Make a copy, switch on GitHub Pages, then open `/admin` on your new site. You ge
 |---|---|---|
 | Edit your site | Dashboard with live preview, works on your phone | Edit JSON or YAML, push, wait, check |
 | Add projects | Pick them from your GitHub repos (pinned ones first) | Type them in by hand |
-| Look | 5 themes and an accent colour, one tap each | Edit CSS |
+| Look | 6 themes (including frosted Glass), smooth animations and an accent colour, one tap each | Edit CSS |
 | Bio and blurbs | Optional AI writes them from your READMEs and resume | You write them |
 | Hosting | Free on GitHub Pages | Free on GitHub Pages |
 | Build step | None. Plain HTML, CSS and JS | Usually Node and a build |
@@ -31,16 +31,19 @@ Want to look around first? Open the dashboard and pick *Just look around first*.
 - **Profile**: photo (resized in your browser), headline, bio, location, email, "Open to work" badge, resume PDF.
 - **Projects**: add, reorder, feature, tag, add a screenshot and a live link.
 - **Experience** and **Skills & links**.
-- **Look**: Minimal, Midnight, Aurora, Paper and Terminal themes, accent colour, and which sections show.
+- **Look**: Minimal, Midnight, Aurora, Glass, Paper and Terminal themes, accent colour, an animations switch, and which sections show.
+- **Motion**: the page fades in as you scroll, project cards tilt and glow under the mouse, buttons shine, and the Glass and Aurora themes float over slowly moving colour. Visitors who ask their device to reduce motion get a calm version automatically.
 - **Auto-fill**: your GitHub profile and repos with stars, languages and topics (pinned repos first), or a [JSON Resume](https://jsonresume.org) file.
 - **AI help (optional)**: writes your bio, suggests headlines and writes one-line project blurbs from each repo's README. It can also read your resume PDF. It uses your own Anthropic API key, sent straight from your browser to Anthropic.
 - **Extras**: a contact form (via a free [Formspree](https://formspree.io) form), privacy-friendly visitor stats (via [GoatCounter](https://www.goatcounter.com)), live star counts, a custom domain and search/sharing text.
 - **Safety nets**: unsaved edits survive a reload, and the dashboard warns you before overwriting changes made elsewhere. Each publish is one ordinary commit, so you can undo anything from your repo's history.
 - **Phone friendly**: switch between Edit and Preview on a small screen.
 
-| Minimal | Midnight | Aurora | Paper | Terminal |
-|---|---|---|---|---|
-| ![Minimal](docs/theme-minimal.png) | ![Midnight](docs/theme-midnight.png) | ![Aurora](docs/theme-aurora.png) | ![Paper](docs/theme-paper.png) | ![Terminal](docs/theme-terminal.png) |
+| Glass | Minimal | Midnight |
+|---|---|---|
+| ![Glass](docs/theme-glass.png) | ![Minimal](docs/theme-minimal.png) | ![Midnight](docs/theme-midnight.png) |
+| **Aurora** | **Paper** | **Terminal** |
+| ![Aurora](docs/theme-aurora.png) | ![Paper](docs/theme-paper.png) | ![Terminal](docs/theme-terminal.png) |
 
 ## How it works
 
@@ -62,7 +65,7 @@ npx serve .            # or any static server, then open /admin/?demo=1
 node tests/e2e.mjs     # end-to-end tests in Chromium (needs Playwright)
 ```
 
-The tests run the real site and dashboard against a fake GitHub API: connecting, editing with live preview, photo upload, a one-commit publish, turning on Pages, conflict warnings, drafts, GitHub and resume import, AI help, every theme on desktop and phone, and HTML-injection checks.
+The tests run the real site and dashboard against a fake GitHub API: connecting, editing with live preview, photo upload, a one-commit publish, turning on Pages, conflict warnings, drafts, GitHub and resume import, AI help, every theme on desktop and phone, scroll animations and the motion switch, and HTML-injection checks.
 
 ## License
 
